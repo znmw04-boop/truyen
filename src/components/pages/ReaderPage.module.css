@@ -148,6 +148,41 @@
 .tocIdx { flex-shrink: 0; color: #999; font-size: 11px; min-width: 24px; }
 .tocName { flex: 1; }
 
+.floatSep { height: 1px; background: rgba(0,0,0,0.1); margin: 2px 0; }
+.floatDanger:hover:not(:disabled) { background: #c0392b !important; }
+
+.floatBookMenuWrap { position: relative; }
+.floatBookMenu {
+  position: absolute;
+  right: calc(100% + 8px);
+  top: 50%;
+  transform: translateY(-50%);
+  background: #fff;
+  border: 1px solid rgba(0,0,0,0.12);
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.18);
+  min-width: 160px;
+  overflow: hidden;
+  z-index: 10;
+}
+.bookMenuItem {
+  display: block;
+  width: 100%;
+  padding: 9px 14px;
+  font-size: 13px;
+  text-align: left;
+  background: none;
+  border: none;
+  cursor: pointer;
+  color: #334;
+  text-decoration: none;
+  transition: background 0.1s;
+  white-space: nowrap;
+}
+.bookMenuItem:hover { background: rgba(0,0,0,0.06); }
+.bookMenuDel { color: #c0392b !important; }
+.bookMenuDel:hover { background: rgba(192,57,43,0.08) !important; }
+
 @media (max-width: 768px) {
   .readerWrap { padding: 16px 16px 48px; }
   .bookName { font-size: 16px; }

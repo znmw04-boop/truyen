@@ -18,6 +18,8 @@ export default function ReaderClient({ book, chapter, allChapters }: {
   const [showSettings, setShowSettings] = useState(false)
   const [showEditor, setShowEditor] = useState(false)
   const [showToc, setShowToc] = useState(false)
+  const [showBookMenu, setShowBookMenu] = useState(false)
+  const [deletingBook, setDeletingBook] = useState(false)
   const [chapterData, setChapterData] = useState(chapter)
   const [settings, setSettings] = useState<ReaderSettings>(loadReaderSettings)
 
@@ -201,6 +203,19 @@ export default function ReaderClient({ book, chapter, allChapters }: {
 
   const handleSettingsChange = useCallback((s: ReaderSettings) => setSettings(s), [])
 
+  // Delete book
+  const handleDeleteBook = useCallback(async () => {
+    if (!confirm(`Xóa truyện "${book.title}"?\n\nToàn bộ chương sẽ bị xóa.`)) return
+    setDeletingBook(true)
+    setShowBookMenu(false)
+    try {
+      await fetch(`/api/books/${book.id}`, { method: 'DELETE' })
+      window.location.href = '/'
+    } catch {
+      setDeletingBook(false)
+    }
+  }, [book.id, book.title])
+
   const bgCfg = BG_COLORS[settings.bgColor]
   const isDark = settings.bgColor === 'black'
   const fontStack = ['Roboto','Verdana','Tahoma','Patrick Hand','Dancing Script','Literata'].includes(settings.fontFamily)
@@ -314,6 +329,33 @@ export default function ReaderClient({ book, chapter, allChapters }: {
             title="Chương sau"
             disabled={!nextAvailable}
           >▼</button>
+          <div className={s.floatSep} />
+          <button
+            className={s.floatBtn}
+            onClick={() => setShowEditor(true)}
+            title="Sửa chương đang đọc"
+          >✏</button>
+          <div className={s.floatBookMenuWrap}>
+            <button
+              className={`${s.floatBtn} ${s.floatDanger}`}
+              onClick={() => setShowBookMenu(v => !v)}
+              title="Tùy chọn truyện"
+              disabled={deletingBook}
+            >⋯</button>
+            {showBookMenu && (
+              <div className={s.floatBookMenu} style={isDark ? { background: '#1a2235', borderColor: 'rgba(255,255,255,0.12)', color: '#e0e8f0' } : {}}>
+                <Link href={`/books/${book.id}`} className={s.bookMenuItem} onClick={() => setShowBookMenu(false)}>
+                  📖 Mục lục truyện
+                </Link>
+                <Link href={`/admin/write?bookId=${book.id}`} className={s.bookMenuItem} onClick={() => setShowBookMenu(false)}>
+                  ✏ Sửa thông tin
+                </Link>
+                <button className={`${s.bookMenuItem} ${s.bookMenuDel}`} onClick={handleDeleteBook}>
+                  🗑 Xóa truyện
+                </button>
+              </div>
+            )}
+          </div>
           <button
             className={s.floatBtn}
             onClick={() => setShowSettings(true)}
