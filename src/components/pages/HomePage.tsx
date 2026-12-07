@@ -208,13 +208,7 @@ export default function HomePage({ books, genre }: { books: Book[]; allBooks: Bo
                 </div>
               ))}
               {totalPages > 1 && (
-                <div className={s.pagination}>
-                  <button className={s.pageBtn} disabled={page===1} onClick={() => setPage(page-1)}>‹</button>
-                  {Array.from({length: totalPages}, (_,i) => i+1).map(p => (
-                    <button key={p} className={`${s.pageBtn} ${p===page ? s.pageBtnActive : ''}`} onClick={() => setPage(p)}>{p}</button>
-                  ))}
-                  <button className={s.pageBtn} disabled={page===totalPages} onClick={() => setPage(page+1)}>›</button>
-                </div>
+                <Pagination page={page} totalPages={totalPages} setPage={setPage} />
               )}
             </>
           )}
@@ -278,6 +272,51 @@ function FavRow({ fav, navigate }: { fav: FavoriteEntry; navigate: (url: string)
       >
         Đọc ngay
       </button>
+    </div>
+  )
+}
+
+// ── Pagination ───────────────────────────────────────────────
+function Pagination({ page, totalPages, setPage }: { page: number; totalPages: number; setPage: (p: number) => void }) {
+  const [input, setInput] = useState('')
+
+  const WING = 2
+  const pages: (number | '...')[] = []
+  for (let i = 1; i <= totalPages; i++) {
+    if (i === 1 || i === totalPages || (i >= page - WING && i <= page + WING)) {
+      pages.push(i)
+    } else if (pages[pages.length - 1] !== '...') {
+      pages.push('...')
+    }
+  }
+
+  const go = () => {
+    const n = parseInt(input, 10)
+    if (!isNaN(n) && n >= 1 && n <= totalPages) { setPage(n); setInput('') }
+  }
+
+  return (
+    <div className={s.pagination}>
+      <button className={s.pageBtn} disabled={page === 1} onClick={() => setPage(1)} title="Trang đầu">«</button>
+      <button className={s.pageBtn} disabled={page === 1} onClick={() => setPage(page - 1)} title="Trang trước">‹</button>
+      {pages.map((p, i) =>
+        p === '...'
+          ? <span key={`e${i}`} className={s.pageDots}>…</span>
+          : <button key={p} className={`${s.pageBtn} ${p === page ? s.pageBtnActive : ''}`} onClick={() => setPage(p as number)}>{p}</button>
+      )}
+      <button className={s.pageBtn} disabled={page === totalPages} onClick={() => setPage(page + 1)} title="Trang sau">›</button>
+      <button className={s.pageBtn} disabled={page === totalPages} onClick={() => setPage(totalPages)} title="Trang cuối">»</button>
+      <input
+        className={s.pageInput}
+        type="number"
+        min={1}
+        max={totalPages}
+        value={input}
+        onChange={e => setInput(e.target.value)}
+        onKeyDown={e => e.key === 'Enter' && go()}
+        placeholder="Tr..."
+      />
+      <button className={s.pageGoBtn} onClick={go}>Go</button>
     </div>
   )
 }
