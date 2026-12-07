@@ -298,13 +298,11 @@ function Pagination({ page, totalPages, setPage }: { page: number; totalPages: n
   return (
     <div className={s.pagination}>
       <button className={s.pageBtn} disabled={page === 1} onClick={() => setPage(1)} title="Trang đầu">«</button>
-      <button className={s.pageBtn} disabled={page === 1} onClick={() => setPage(page - 1)} title="Trang trước">‹</button>
       {pages.map((p, i) =>
         p === '...'
           ? <span key={`e${i}`} className={s.pageDots}>…</span>
           : <button key={p} className={`${s.pageBtn} ${p === page ? s.pageBtnActive : ''}`} onClick={() => setPage(p as number)}>{p}</button>
       )}
-      <button className={s.pageBtn} disabled={page === totalPages} onClick={() => setPage(page + 1)} title="Trang sau">›</button>
       <button className={s.pageBtn} disabled={page === totalPages} onClick={() => setPage(totalPages)} title="Trang cuối">»</button>
       <input
         className={s.pageInput}
@@ -314,7 +312,7 @@ function Pagination({ page, totalPages, setPage }: { page: number; totalPages: n
         value={input}
         onChange={e => setInput(e.target.value)}
         onKeyDown={e => e.key === 'Enter' && go()}
-        placeholder="Tr..."
+        placeholder="…"
       />
       <button className={s.pageGoBtn} onClick={go}>Go</button>
     </div>
