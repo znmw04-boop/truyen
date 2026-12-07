@@ -1,7 +1,7 @@
 .page { min-height: 100vh; transition: background 0.2s; }
 
 /* Breadcrumb — không sticky, cuộn xuống mất */
-.bcBar { background: var(--navy); border-bottom: 1px solid rgba(255,255,255,0.1); }
+.bcBar { background: var(--navy); border-bottom: 1px solid rgba(255,255,255,0.1); padding-top: env(safe-area-inset-top); }
 .bc { display: flex; align-items: center; gap: 8px; padding: 9px 0; font-size: 13px; flex-wrap: wrap; }
 .bcLink { color: rgba(255,255,255,0.75); text-decoration: none; }
 .bcLink:hover { color: #fff; text-decoration: underline; }
