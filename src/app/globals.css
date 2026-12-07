@@ -1,24 +1,26 @@
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 
 :root {
-  --navy: #1e2d4d;
-  --navy-light: #2a3f6b;
-  --accent: #2e7d52;
-  --accent-hover: #235e3e;
-  --accent-light: #e8f5ee;
-  --bg: #f2f3f5;
-  --bg-white: #ffffff;
-  --text: #1a1a1a;
-  --text-secondary: #4a4a4a;
-  --text-muted: #888;
-  --text-link: #1a5276;
-  --border: #e0e0e0;
-  --border-light: #eeeeee;
-  --header-h: 64px;
-  --max-w: 1380px;
-  --reader-w: 900px;
-  --radius: 8px;
-  --shadow: 0 1px 4px rgba(0,0,0,0.08);
+  /* Kem – nâu – xanh rêu */
+  --navy:          #3d2b1f;        /* nâu tối — header */
+  --navy-light:    #5a3e2b;        /* nâu nhạt hơn */
+  --accent:        #4a7c59;        /* xanh rêu chính */
+  --accent-hover:  #375f43;        /* xanh rêu tối */
+  --accent-light:  #eaf3ec;        /* xanh rêu nhạt */
+  --accent-rgb:    74,124,89;
+  --bg:            #f5f0e8;        /* kem nền trang */
+  --bg-white:      #fdfaf4;        /* kem trắng */
+  --text:          #2c1f0e;        /* nâu chữ */
+  --text-secondary:#5a3e2b;
+  --text-muted:    #9a7f6a;
+  --text-link:     #4a7c59;
+  --border:        #d9cfc0;
+  --border-light:  #ede6d8;
+  --header-h:      64px;
+  --max-w:         1380px;
+  --reader-w:      900px;
+  --radius:        8px;
+  --shadow:        0 1px 4px rgba(0,0,0,0.08);
 }
 
 html { font-size: 16px; scroll-behavior: smooth; }
@@ -39,7 +41,7 @@ img { max-width: 100%; height: auto; }
 }
 
 /* Reader */
-.reader-content { font-family: 'Times New Roman', serif; font-size: 20px; line-height: 1.9; color: #2c2c2c; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
+.reader-content { font-family: 'Times New Roman', serif; font-size: 20px; line-height: 1.9; color: #2c1f0e; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; }
 .reader-content p { margin-bottom: 1.1em; text-align: justify; text-indent: 2em; }
 .reader-content h2 { font-family: system-ui; font-size: 1.1em; font-weight: 700; margin: 1.8em 0 0.7em; text-indent: 0; }
 .reader-content h3 { font-size: 1em; font-weight: 600; margin: 1.4em 0 0.6em; text-indent: 0; }

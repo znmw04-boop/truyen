@@ -310,58 +310,14 @@ export default function ReaderClient({ book, chapter, allChapters }: {
           </div>
         </div>
 
-        {/* Floating nav */}
-        <div className={s.floatNav} style={isDark ? { background: 'rgba(20,30,48,0.92)', borderColor: 'rgba(255,255,255,0.12)' } : {}}>
-          <button
-            className={`${s.floatBtn} ${!prevChapter ? s.floatDisabled : ''}`}
-            onClick={goToPrev}
-            title="Chương trước"
-            disabled={!prevChapter}
-          >▲</button>
-          <button
-            className={s.floatBtn}
-            onClick={() => setShowToc(v => !v)}
-            title="Mục lục"
-          >☰</button>
-          <button
-            className={`${s.floatBtn} ${!nextAvailable ? s.floatDisabled : ''}`}
-            onClick={goToNext}
-            title="Chương sau"
-            disabled={!nextAvailable}
-          >▼</button>
-          <div className={s.floatSep} />
-          <button
-            className={s.floatBtn}
-            onClick={() => setShowEditor(true)}
-            title="Sửa chương đang đọc"
-          >✏</button>
-          <div className={s.floatBookMenuWrap}>
-            <button
-              className={`${s.floatBtn} ${s.floatDanger}`}
-              onClick={() => setShowBookMenu(v => !v)}
-              title="Tùy chọn truyện"
-              disabled={deletingBook}
-            >⋯</button>
-            {showBookMenu && (
-              <div className={s.floatBookMenu} style={isDark ? { background: '#1a2235', borderColor: 'rgba(255,255,255,0.12)', color: '#e0e8f0' } : {}}>
-                <Link href={`/books/${book.id}`} className={s.bookMenuItem} onClick={() => setShowBookMenu(false)}>
-                  📖 Mục lục truyện
-                </Link>
-                <Link href={`/admin/write?bookId=${book.id}`} className={s.bookMenuItem} onClick={() => setShowBookMenu(false)}>
-                  ✏ Sửa thông tin
-                </Link>
-                <button className={`${s.bookMenuItem} ${s.bookMenuDel}`} onClick={handleDeleteBook}>
-                  🗑 Xóa truyện
-                </button>
-              </div>
-            )}
-          </div>
-          <button
-            className={s.floatBtn}
-            onClick={() => setShowSettings(true)}
-            title="Cài đặt"
-          >⚙</button>
-        </div>
+        {/* Floating nav — chỉ nút lên trên */}
+        <button
+          className={`${s.floatUp} ${!prevChapter ? s.floatDisabled : ''}`}
+          onClick={goToPrev}
+          title="Chương trước"
+          disabled={!prevChapter}
+          style={isDark ? { background: 'rgba(20,30,48,0.92)', borderColor: 'rgba(255,255,255,0.15)', color: '#e0e8f0' } : {}}
+        >▲</button>
 
         <div className={s.readerWrap}>
           <div className={s.readerCard}>
@@ -381,11 +337,29 @@ export default function ReaderClient({ book, chapter, allChapters }: {
 
                 <div className={s.chHeader}>
                   {i === 0 && (
-                    <h1 className={s.bookName} style={{ color: isDark ? '#7ecfa0' : undefined }}>
-                      <Link href={`/books/${book.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
-                        {book.title.normalize('NFC').toUpperCase()}
-                      </Link>
-                    </h1>
+                    <>
+                      <h1 className={s.bookName} style={{ color: isDark ? '#7ecfa0' : undefined }}>
+                        <Link href={`/books/${book.id}`} style={{ color: 'inherit', textDecoration: 'none' }}>
+                          {book.title.normalize('NFC').toUpperCase()}
+                        </Link>
+                      </h1>
+                      {/* Toolbar nút đầu trang */}
+                      <div className={s.chToolbar}>
+                        <button className={s.tbBtn} onClick={() => setShowToc(v => !v)} title="Mục lục">☰ <span>Mục lục</span></button>
+                        <button className={s.tbBtn} onClick={() => setShowEditor(true)} title="Sửa chương">✏ <span>Sửa chương</span></button>
+                        <div className={s.tbMenuWrap}>
+                          <button className={`${s.tbBtn} ${s.tbDanger}`} onClick={() => setShowBookMenu(v => !v)} title="Tuỳ chọn truyện" disabled={deletingBook}>⋯ <span>Truyện</span></button>
+                          {showBookMenu && (
+                            <div className={s.tbMenu} style={isDark ? { background: '#1a2235', borderColor: 'rgba(255,255,255,0.12)', color: '#e0e8f0' } : {}}>
+                              <Link href={`/books/${book.id}`} className={s.tbMenuItem} onClick={() => setShowBookMenu(false)}>📖 Mục lục truyện</Link>
+                              <Link href={`/admin/write?bookId=${book.id}`} className={s.tbMenuItem} onClick={() => setShowBookMenu(false)}>✏ Sửa thông tin</Link>
+                              <button className={`${s.tbMenuItem} ${s.tbMenuDel}`} onClick={handleDeleteBook}>🗑 Xóa truyện</button>
+                            </div>
+                          )}
+                        </div>
+                        <button className={s.tbBtn} onClick={() => setShowSettings(true)} title="Cài đặt">⚙ <span>Cài đặt</span></button>
+                      </div>
+                    </>
                   )}
                   <p className={s.chTitle} style={{
                     color: isDark ? '#a0b8c0' : undefined,
