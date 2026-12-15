@@ -1,9 +1,12 @@
 'use client'
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useRouter } from 'next/navigation'
+import dynamic from 'next/dynamic'
 import BookCover from '@/components/BookCover'
 import { useImageResize } from '@/lib/useImageResize'
 import s from './WritePage.module.css'
+
+const CoverPicker = dynamic(() => import('@/components/CoverPicker'), { ssr: false })
 
 function genId() { return crypto.randomUUID() }
 interface ChapterDraft { id: string; title: string; content: string; isNew?: boolean }
@@ -21,6 +24,7 @@ export default function WritePage({ bookId }: { bookId?: string }) {
   const [activeIdx, setActiveIdx] = useState(0)
   const [saving, setSaving] = useState(false)
   const [savedMsg, setSavedMsg] = useState('')
+  const [showCoverPicker, setShowCoverPicker] = useState(false)
 
   // Genre dropdown
   const [allGenres, setAllGenres] = useState<string[]>([])
@@ -28,7 +32,6 @@ export default function WritePage({ bookId }: { bookId?: string }) {
   const genreRef = useRef<HTMLDivElement>(null)
 
   const editorRef = useRef<HTMLDivElement>(null)
-  const coverRef = useRef<HTMLInputElement>(null)
   const { selected, box, startDrag, scaleSelected } = useImageResize(editorRef)
 
   // Load genres
@@ -208,6 +211,12 @@ export default function WritePage({ bookId }: { bookId?: string }) {
 
   return (
     <div className={s.page}>
+      {showCoverPicker && (
+        <CoverPicker
+          onSelect={url => setCover(url)}
+          onClose={() => setShowCoverPicker(false)}
+        />
+      )}
       <div className={s.layout}>
 
         {/* ── Sidebar ── */}
@@ -220,18 +229,11 @@ export default function WritePage({ bookId }: { bookId?: string }) {
           <div className={s.sbScroll}>
 
             {/* Ảnh bìa */}
-            <div className={s.coverBlock} onClick={() => coverRef.current?.click()}>
+            <div className={s.coverBlock} onClick={() => setShowCoverPicker(true)}>
               {cover
                 ? <img src={cover} alt="cover" className={s.coverImg} />
                 : <BookCover title={title || 'Truyện'} size={90} radius={6} />}
               <span className={s.coverHover}>📎 Đổi ảnh bìa</span>
-              <input ref={coverRef} type="file" accept="image/*" style={{ display: 'none' }}
-                onChange={e => {
-                  const f = e.target.files?.[0]; if (!f) return
-                  const r = new FileReader()
-                  r.onload = ev => setCover(ev.target?.result as string)
-                  r.readAsDataURL(f)
-                }} />
             </div>
 
             {/* Tên truyện */}
