@@ -97,7 +97,7 @@ export default function Header() {
             item.forceNew
               ? <button key={item.href}
                   className={`${s.navLink} ${pathname.startsWith(item.href) ? s.active : ''}`}
-                  onClick={() => router.push(item.href)}
+                  onClick={() => router.push(`${item.href}?t=${Date.now()}`)}
                 >
                   {item.icon}<span>{item.label}</span>
                 </button>

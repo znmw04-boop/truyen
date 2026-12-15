@@ -48,19 +48,23 @@ export default function WritePage({ bookId }: { bookId?: string }) {
       .catch(() => {})
   }, [isEdit])
 
-  // 2. Nhớ thể loại đã chọn lần trước (localStorage)
+  // Load genres + áp dụng thể loại nhớ từ lần trước
   useEffect(() => {
-    if (isEdit) return
-    try {
-      const saved = localStorage.getItem('lastGenres')
-      if (saved) setSelectedGenres(JSON.parse(saved))
-    } catch {}
+    fetch('/api/genres').then(r => r.json()).then((gs: string[]) => {
+      setAllGenres(gs)
+      // Áp dụng thể loại nhớ từ lần trước (chỉ khi tạo mới)
+      if (!isEdit) {
+        try {
+          const saved = localStorage.getItem('lastGenres')
+          if (saved) {
+            const parsed: string[] = JSON.parse(saved)
+            // Chỉ giữ những thể loại còn tồn tại
+            setSelectedGenres(parsed.filter(g => gs.includes(g)))
+          }
+        } catch {}
+      }
+    }).catch(() => {})
   }, [isEdit])
-
-  // Load genres
-  useEffect(() => {
-    fetch('/api/genres').then(r => r.json()).then(setAllGenres).catch(() => {})
-  }, [])
 
   // Close genre dropdown on outside click
   useEffect(() => {
