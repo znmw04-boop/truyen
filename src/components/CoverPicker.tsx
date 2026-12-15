@@ -14,14 +14,18 @@ export default function CoverPicker({
   const [images, setImages] = useState<CloudImage[]>([])
   const [loading, setLoading] = useState(true)
   const [uploading, setUploading] = useState(false)
+  const [uploadProgress, setUploadProgress] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
-  useEffect(() => {
+  const loadImages = () => {
+    setLoading(true)
     fetch('/api/cloudinary?folder=covers')
       .then(r => r.json())
       .then(data => { setImages(Array.isArray(data) ? data : []); setLoading(false) })
       .catch(() => setLoading(false))
-  }, [])
+  }
+
+  useEffect(() => { loadImages() }, [])
 
   const handleRandom = () => {
     if (images.length === 0) return
@@ -30,23 +34,34 @@ export default function CoverPicker({
     onClose()
   }
 
-  const handleUpload = async (file: File) => {
+  const handleUpload = async (files: FileList) => {
+    if (files.length === 0) return
     setUploading(true)
+    setUploadProgress(`0 / ${files.length}`)
     try {
       const form = new FormData()
-      form.append('file', file)
+      Array.from(files).forEach(f => form.append('file', f))
       form.append('folder', 'covers')
+
       const r = await fetch('/api/cloudinary', { method: 'POST', body: form })
-      const data = await r.json() as { url?: string; error?: string }
-      if (data.url) {
-        setImages(prev => [{ publicId: data.url!, url: data.url!, thumbnail: data.url!.replace('/upload/', '/upload/w_200,h_280,c_fill/') }, ...prev])
+      const data = await r.json() as { urls?: string[]; url?: string; error?: string }
+
+      if (data.error) {
+        alert('Upload lỗi: ' + data.error)
+        return
+      }
+
+      setUploadProgress(`${files.length} / ${files.length}`)
+      // Reload lại danh sách ảnh
+      loadImages()
+      // Nếu chỉ upload 1 ảnh thì tự chọn luôn
+      if (files.length === 1 && data.url) {
         onSelect(data.url)
         onClose()
-      } else {
-        alert('Upload lỗi: ' + (data.error ?? 'unknown'))
       }
     } finally {
       setUploading(false)
+      setUploadProgress('')
     }
   }
 
@@ -56,24 +71,34 @@ export default function CoverPicker({
         <div className={s.header}>
           <span className={s.title}>Chọn ảnh bìa</span>
           <div className={s.headerBtns}>
-            <button className={s.randomBtn} onClick={handleRandom} disabled={images.length === 0}>🎲 Random</button>
+            <button className={s.randomBtn} onClick={handleRandom} disabled={images.length === 0 || uploading}>
+              🎲 Random
+            </button>
             <button className={s.uploadBtn} onClick={() => fileRef.current?.click()} disabled={uploading}>
-              {uploading ? 'Đang upload...' : '⬆ Upload ảnh mới'}
+              {uploading ? `⬆ Đang upload ${uploadProgress}...` : '⬆ Upload ảnh'}
             </button>
             <button className={s.closeBtn} onClick={onClose}>✕</button>
           </div>
-          <input ref={fileRef} type="file" accept="image/*" style={{ display: 'none' }}
-            onChange={e => { const f = e.target.files?.[0]; if (f) handleUpload(f) }} />
+          {/* multiple cho phép chọn nhiều file */}
+          <input ref={fileRef} type="file" accept="image/*" multiple style={{ display: 'none' }}
+            onChange={e => { if (e.target.files?.length) handleUpload(e.target.files) }} />
         </div>
 
         <div className={s.body}>
           {loading && <p className={s.msg}>Đang tải ảnh từ Cloudinary...</p>}
           {!loading && images.length === 0 && (
-            <p className={s.msg}>Chưa có ảnh nào trong folder <code>covers</code> trên Cloudinary.<br />Upload ảnh lên để bắt đầu.</p>
+            <p className={s.msg}>
+              Chưa có ảnh nào trong folder <code>covers</code>.<br />
+              Bấm <strong>Upload ảnh</strong> để thêm (có thể chọn nhiều ảnh cùng lúc).
+            </p>
+          )}
+          {!loading && images.length > 0 && (
+            <p className={s.count}>{images.length} ảnh — click để chọn, hoặc bấm 🎲 Random</p>
           )}
           <div className={s.grid}>
             {images.map(img => (
-              <button key={img.publicId} className={s.imgBtn} onClick={() => { onSelect(img.url); onClose() }}>
+              <button key={img.publicId} className={s.imgBtn}
+                onClick={() => { onSelect(img.url); onClose() }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={img.thumbnail} alt="" className={s.thumb} loading="lazy" />
               </button>
