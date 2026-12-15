@@ -34,16 +34,25 @@ export default function WritePage({ bookId }: { bookId?: string }) {
   const editorRef = useRef<HTMLDivElement>(null)
   const { selected, box, startDrag, scaleSelected } = useImageResize(editorRef)
 
-  // 1. Random ảnh bìa khi tạo truyện mới
+  // 1. Random ảnh bìa khi tạo truyện mới (không trùng cho đến khi hết kho)
   useEffect(() => {
     if (isEdit) return
     fetch('/api/cloudinary?folder=covers')
       .then(r => r.json())
       .then((imgs: { url: string }[]) => {
-        if (Array.isArray(imgs) && imgs.length > 0) {
-          const random = imgs[Math.floor(Math.random() * imgs.length)]
-          setCover(random.url)
-        }
+        if (!Array.isArray(imgs) || imgs.length === 0) return
+        const allUrls = imgs.map(i => i.url)
+        // Lấy danh sách đã dùng từ localStorage
+        let used: string[] = []
+        try { used = JSON.parse(localStorage.getItem('usedCovers') ?? '[]') } catch {}
+        // Lọc những ảnh chưa dùng
+        let pool = allUrls.filter(u => !used.includes(u))
+        // Hết kho → reset
+        if (pool.length === 0) { pool = allUrls; used = [] }
+        const pick = pool[Math.floor(Math.random() * pool.length)]
+        used.push(pick)
+        try { localStorage.setItem('usedCovers', JSON.stringify(used)) } catch {}
+        setCover(pick)
       })
       .catch(() => {})
   }, [isEdit])
