@@ -10,23 +10,25 @@ function basicAuth() {
 }
 
 // GET /api/cloudinary?folder=covers
+// Lấy ảnh theo folder nếu có, fallback lấy tất cả
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const folder = searchParams.get('folder') ?? 'covers'
 
   try {
-    // Thử lấy theo folder path trực tiếp
-    const url = `https://api.cloudinary.com/v1_1/${CLOUD}/resources/image/upload?prefix=${encodeURIComponent(folder)}&type=upload&max_results=200`
-    const r = await fetch(url, { headers: { Authorization: basicAuth() } })
+    // Thử lấy theo prefix folder trước
+    let url = `https://api.cloudinary.com/v1_1/${CLOUD}/resources/image?type=upload&prefix=${encodeURIComponent(folder)}&max_results=200`
+    let r = await fetch(url, { headers: { Authorization: basicAuth() } })
+    if (!r.ok) return NextResponse.json({ error: await r.text() }, { status: r.status })
 
-    if (!r.ok) {
-      const err = await r.text()
-      console.error('Cloudinary GET error:', r.status, err)
-      return NextResponse.json({ error: err }, { status: r.status })
-    }
+    let data = await r.json() as { resources?: { public_id: string; secure_url: string }[] }
 
-    const data = await r.json() as {
-      resources?: { public_id: string; secure_url: string }[]
+    // Nếu không có ảnh trong folder, lấy tất cả ảnh
+    if (!data.resources || data.resources.length === 0) {
+      url = `https://api.cloudinary.com/v1_1/${CLOUD}/resources/image?type=upload&max_results=200`
+      r = await fetch(url, { headers: { Authorization: basicAuth() } })
+      if (!r.ok) return NextResponse.json({ error: await r.text() }, { status: r.status })
+      data = await r.json() as { resources?: { public_id: string; secure_url: string }[] }
     }
 
     const images = (data.resources ?? []).map(img => ({
@@ -59,7 +61,7 @@ export async function POST(req: Request) {
         method: 'POST',
         body: upload,
       })
-      const data = await r.json() as { secure_url?: string; public_id?: string; error?: { message: string } }
+      const data = await r.json() as { secure_url?: string; error?: { message: string } }
       if (data.secure_url) {
         results.push(data.secure_url)
       } else {
