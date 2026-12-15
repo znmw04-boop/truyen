@@ -1,4 +1,5 @@
 'use client'
+import React from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { useState, useEffect, useRef } from 'react'
@@ -76,10 +77,10 @@ export default function Header() {
     }, 200)
   }, [query])
 
-  const navItems = [
+  const navItems: { href: string; label: string; icon: React.ReactNode; forceNew?: boolean }[] = [
     { href: '/', label: 'Thư viện', icon: <Library size={15} /> },
     { href: '/admin/import', label: 'Import', icon: <Upload size={15} /> },
-    { href: '/admin/write', label: 'Viết', icon: <PenLine size={15} /> },
+    { href: '/admin/write', label: 'Viết', icon: <PenLine size={15} />, forceNew: true },
     { href: '/admin/books', label: 'Quản lý', icon: <Settings size={15} /> },
   ]
 
@@ -93,10 +94,17 @@ export default function Header() {
 
         <nav className={s.nav}>
           {navItems.map(item => (
-            <Link key={item.href} href={item.href}
-              className={`${s.navLink} ${pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href)) ? s.active : ''}`}>
-              {item.icon}<span>{item.label}</span>
-            </Link>
+            item.forceNew
+              ? <button key={item.href}
+                  className={`${s.navLink} ${pathname.startsWith(item.href) ? s.active : ''}`}
+                  onClick={() => router.push(item.href)}
+                >
+                  {item.icon}<span>{item.label}</span>
+                </button>
+              : <Link key={item.href} href={item.href}
+                  className={`${s.navLink} ${pathname === item.href || (item.href !== '/' && pathname.startsWith(item.href)) ? s.active : ''}`}>
+                  {item.icon}<span>{item.label}</span>
+                </Link>
           ))}
 
           <div className={s.genreWrap} ref={genreRef}>

@@ -34,6 +34,29 @@ export default function WritePage({ bookId }: { bookId?: string }) {
   const editorRef = useRef<HTMLDivElement>(null)
   const { selected, box, startDrag, scaleSelected } = useImageResize(editorRef)
 
+  // 1. Random ảnh bìa khi tạo truyện mới
+  useEffect(() => {
+    if (isEdit) return
+    fetch('/api/cloudinary?folder=covers')
+      .then(r => r.json())
+      .then((imgs: { url: string }[]) => {
+        if (Array.isArray(imgs) && imgs.length > 0) {
+          const random = imgs[Math.floor(Math.random() * imgs.length)]
+          setCover(random.url)
+        }
+      })
+      .catch(() => {})
+  }, [isEdit])
+
+  // 2. Nhớ thể loại đã chọn lần trước (localStorage)
+  useEffect(() => {
+    if (isEdit) return
+    try {
+      const saved = localStorage.getItem('lastGenres')
+      if (saved) setSelectedGenres(JSON.parse(saved))
+    } catch {}
+  }, [isEdit])
+
   // Load genres
   useEffect(() => {
     fetch('/api/genres').then(r => r.json()).then(setAllGenres).catch(() => {})
@@ -129,9 +152,11 @@ export default function WritePage({ bookId }: { bookId?: string }) {
   }
 
   const toggleGenre = (g: string) => {
-    setSelectedGenres(prev =>
-      prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]
-    )
+    setSelectedGenres(prev => {
+      const next = prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]
+      try { localStorage.setItem('lastGenres', JSON.stringify(next)) } catch {}
+      return next
+    })
   }
 
   // ── Save ──────────────────────────────────────────────────
