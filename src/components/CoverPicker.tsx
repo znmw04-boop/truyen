@@ -21,8 +21,16 @@ export default function CoverPicker({
     setLoading(true)
     fetch('/api/cloudinary?folder=covers')
       .then(r => r.json())
-      .then(data => { setImages(Array.isArray(data) ? data : []); setLoading(false) })
-      .catch(() => setLoading(false))
+      .then(data => {
+        if (Array.isArray(data)) {
+          setImages(data)
+        } else {
+          console.error('Cloudinary error:', data)
+          setImages([])
+        }
+        setLoading(false)
+      })
+      .catch(e => { console.error(e); setLoading(false) })
   }
 
   useEffect(() => { loadImages() }, [])
