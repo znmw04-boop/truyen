@@ -14,16 +14,36 @@ export default function WritePage({ bookId }: { bookId?: string }) {
 
   const [loading, setLoading] = useState(isEdit)
   const [title, setTitle] = useState('')
-  const [author, setAuthor] = useState('')
-  const [genres, setGenres] = useState('')
+  const [selectedGenres, setSelectedGenres] = useState<string[]>([])
   const [description, setDescription] = useState('')
   const [cover, setCover] = useState('')
   const [chapters, setChapters] = useState<ChapterDraft[]>([{ id: genId(), title: 'Chương 1', content: '', isNew: true }])
   const [activeIdx, setActiveIdx] = useState(0)
   const [saving, setSaving] = useState(false)
+  const [savedMsg, setSavedMsg] = useState('')
+
+  // Genre dropdown
+  const [allGenres, setAllGenres] = useState<string[]>([])
+  const [genreOpen, setGenreOpen] = useState(false)
+  const genreRef = useRef<HTMLDivElement>(null)
+
   const editorRef = useRef<HTMLDivElement>(null)
   const coverRef = useRef<HTMLInputElement>(null)
   const { selected, box, startDrag, scaleSelected } = useImageResize(editorRef)
+
+  // Load genres
+  useEffect(() => {
+    fetch('/api/genres').then(r => r.json()).then(setAllGenres).catch(() => {})
+  }, [])
+
+  // Close genre dropdown on outside click
+  useEffect(() => {
+    const handler = (e: MouseEvent) => {
+      if (genreRef.current && !genreRef.current.contains(e.target as Node)) setGenreOpen(false)
+    }
+    document.addEventListener('mousedown', handler)
+    return () => document.removeEventListener('mousedown', handler)
+  }, [])
 
   // Load existing book data when editing
   useEffect(() => {
@@ -38,12 +58,10 @@ export default function WritePage({ bookId }: { bookId?: string }) {
         const chs = await chsRes.json()
 
         setTitle(book.title ?? '')
-        setAuthor(book.author ?? '')
-        setGenres(Array.isArray(book.genres) ? book.genres.join(', ') : '')
+        setSelectedGenres(Array.isArray(book.genres) ? book.genres : [])
         setDescription(book.description ?? '')
         setCover(book.cover ?? '')
 
-        // Load chapter content for each chapter
         const drafts: ChapterDraft[] = await Promise.all(
           (chs as { id: string; title: string }[]).map(async (c) => {
             const r = await fetch(`/api/books/${bookId}/chapters/${c.id}`)
@@ -107,6 +125,12 @@ export default function WritePage({ bookId }: { bookId?: string }) {
     setActiveIdx(chapters.length)
   }
 
+  const toggleGenre = (g: string) => {
+    setSelectedGenres(prev =>
+      prev.includes(g) ? prev.filter(x => x !== g) : [...prev, g]
+    )
+  }
+
   // ── Save ──────────────────────────────────────────────────
   const handleSave = async () => {
     if (!title.trim()) { alert('Vui lòng nhập tên truyện.'); return }
@@ -116,21 +140,18 @@ export default function WritePage({ bookId }: { bookId?: string }) {
       const finalChapters = chapters.map((c, i) =>
         i === activeIdx ? { ...c, content: currentContent } : c
       )
-      const genreList = genres.split(',').map(g => g.trim()).filter(Boolean)
       const wc = (c: ChapterDraft) => c.content.replace(/<[^>]+>/g, '').split(/\s+/).filter(Boolean).length
 
       if (isEdit && bookId) {
-        // ── Edit mode: PATCH book metadata + upsert chapters ──
         await fetch(`/api/books/${bookId}`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
-            title: title.trim(), author, description, cover,
-            genres: genreList, chapterCount: finalChapters.length,
+            title: title.trim(), description, cover,
+            genres: selectedGenres, chapterCount: finalChapters.length,
           }),
         })
 
-        // Upsert all chapters (existing ones update, new ones create)
         const res = await fetch('/api/write/chapters', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -143,17 +164,20 @@ export default function WritePage({ bookId }: { bookId?: string }) {
           }),
         })
         if (!res.ok) { alert('Lỗi lưu chương'); return }
-        router.push(`/books/${bookId}`)
+
+        // Cập nhật isNew → false sau khi lưu, ở lại trang
+        setChapters(finalChapters.map(c => ({ ...c, isNew: false })))
+        setSavedMsg('✓ Đã lưu')
+        setTimeout(() => setSavedMsg(''), 2500)
       } else {
-        // ── Create mode ──
         const newBookId = genId()
         const res = await fetch('/api/write', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             book: {
-              id: newBookId, title: title.trim(), author, description, cover,
-              genres: genreList, sourceFileName: `${title.trim()}.written`,
+              id: newBookId, title: title.trim(), author: '', description, cover,
+              genres: selectedGenres, sourceFileName: `${title.trim()}.written`,
               sourceFileType: 'docx', chapterCount: finalChapters.length,
             },
             chapters: finalChapters.map((c, i) => ({
@@ -164,7 +188,8 @@ export default function WritePage({ bookId }: { bookId?: string }) {
         })
         const data = await res.json()
         if (!res.ok || data.error) { alert(`Lỗi lưu truyện: ${data.error ?? res.status}`); return }
-        router.push(`/books/${data.bookId}`)
+        // Sau khi tạo mới → chuyển sang edit mode (URL đổi thành ?bookId=...)
+        router.replace(`/admin/write?bookId=${data.bookId}`)
       }
     } catch (err) {
       alert(`Lỗi kết nối: ${String(err)}`)
@@ -184,35 +209,79 @@ export default function WritePage({ bookId }: { bookId?: string }) {
   return (
     <div className={s.page}>
       <div className={s.layout}>
+
+        {/* ── Sidebar ── */}
         <aside className={s.sidebar}>
           <div className={s.sbHeader}>
             <h2 className={s.sbTitle}>{isEdit ? 'Chỉnh sửa truyện' : 'Viết truyện mới'}</h2>
           </div>
 
-          <div className={s.coverBlock} onClick={() => coverRef.current?.click()}>
-            {cover ? <img src={cover} alt="cover" className={s.coverImg} /> : <BookCover title={title || 'Truyện'} size={90} radius={6} />}
-            <span className={s.coverHover}>📎 Đổi ảnh bìa</span>
-            <input ref={coverRef} type="file" accept="image/*" style={{ display:'none' }}
-              onChange={e => { const f = e.target.files?.[0]; if (!f) return; const r = new FileReader(); r.onload = ev => setCover(ev.target?.result as string); r.readAsDataURL(f) }} />
-          </div>
+          {/* 1 vùng cuộn duy nhất */}
+          <div className={s.sbScroll}>
 
-          <div className={s.metaFields}>
-            {[['Tên truyện *', title, setTitle], ['Tác giả', author, setAuthor], ['Thể loại', genres, setGenres]].map(([label, val, fn]) => (
-              <div key={label as string} className={s.field}>
-                <label className={s.fieldLabel}>{label as string}</label>
-                <input className={s.fieldInput} value={val as string} onChange={e => (fn as (v: string) => void)(e.target.value)} placeholder={label as string} />
-              </div>
-            ))}
-            <div className={s.field}>
-              <label className={s.fieldLabel}>Mô tả</label>
-              <textarea className={s.fieldTextarea} rows={3} value={description} onChange={e => setDescription(e.target.value)} />
+            {/* Ảnh bìa */}
+            <div className={s.coverBlock} onClick={() => coverRef.current?.click()}>
+              {cover
+                ? <img src={cover} alt="cover" className={s.coverImg} />
+                : <BookCover title={title || 'Truyện'} size={90} radius={6} />}
+              <span className={s.coverHover}>📎 Đổi ảnh bìa</span>
+              <input ref={coverRef} type="file" accept="image/*" style={{ display: 'none' }}
+                onChange={e => {
+                  const f = e.target.files?.[0]; if (!f) return
+                  const r = new FileReader()
+                  r.onload = ev => setCover(ev.target?.result as string)
+                  r.readAsDataURL(f)
+                }} />
             </div>
-          </div>
 
-          <div className={s.chListSide}>
+            {/* Tên truyện */}
+            <div className={s.metaFields}>
+              <div className={s.field}>
+                <label className={s.fieldLabel}>Tên truyện *</label>
+                <input className={s.fieldInput} value={title} onChange={e => setTitle(e.target.value)} placeholder="Tên truyện" />
+              </div>
+
+              {/* Thể loại — dropdown multi-select */}
+              <div className={s.field}>
+                <label className={s.fieldLabel}>Thể loại</label>
+                <div className={s.genreDropWrap} ref={genreRef}>
+                  <button className={s.genreDropBtn} onClick={() => setGenreOpen(v => !v)} type="button">
+                    <span className={s.genreDropVal}>
+                      {selectedGenres.length === 0
+                        ? <span className={s.genrePlaceholder}>Chọn thể loại...</span>
+                        : selectedGenres.map(g => <span key={g} className={s.genreTag}>{g}</span>)
+                      }
+                    </span>
+                    <span className={s.genreArrow}>{genreOpen ? '▲' : '▼'}</span>
+                  </button>
+                  {genreOpen && (
+                    <div className={s.genreMenu}>
+                      {allGenres.length === 0
+                        ? <div className={s.genreEmpty}>Chưa có thể loại — thêm trong menu Thể loại</div>
+                        : allGenres.map(g => (
+                          <button key={g} className={`${s.genreOpt} ${selectedGenres.includes(g) ? s.genreOptActive : ''}`}
+                            onClick={() => toggleGenre(g)} type="button">
+                            <span className={s.genreOptCheck}>{selectedGenres.includes(g) ? '✓' : ''}</span>
+                            {g}
+                          </button>
+                        ))
+                      }
+                    </div>
+                  )}
+                </div>
+              </div>
+
+              {/* Mô tả */}
+              <div className={s.field}>
+                <label className={s.fieldLabel}>Mô tả</label>
+                <textarea className={s.fieldTextarea} rows={3} value={description} onChange={e => setDescription(e.target.value)} />
+              </div>
+            </div>
+
+            {/* Danh sách chương */}
             <div className={s.chListHeader}>
               <span className={s.chListTitle}>Danh sách chương</span>
-              <button className={s.addChBtn} onClick={addChapter}>+ Thêm chương</button>
+              <button className={s.addChBtn} onClick={addChapter}>+ Thêm</button>
             </div>
             {chapters.map((ch, i) => (
               <div key={ch.id} className={`${s.chItem} ${i === activeIdx ? s.chActive : ''}`}>
@@ -224,36 +293,55 @@ export default function WritePage({ bookId }: { bookId?: string }) {
                 {chapters.length > 1 && (
                   <button className={s.chDel} onClick={() => {
                     if (!confirm(`Xóa "${ch.title}"?`)) return
-                    const n = chapters.filter((_, j) => j !== i); setChapters(n); setActiveIdx(Math.min(i, n.length - 1))
+                    const n = chapters.filter((_, j) => j !== i)
+                    setChapters(n)
+                    setActiveIdx(Math.min(i, n.length - 1))
                   }}>✕</button>
                 )}
               </div>
             ))}
-          </div>
 
-          <div className={s.sbFooter}>
-            <button className={s.saveBtn} onClick={handleSave} disabled={saving || !title.trim()}>
-              {saving ? 'Đang lưu...' : isEdit ? 'Lưu thay đổi' : 'Lưu truyện'}
-            </button>
-            <button className={s.cancelBtn} onClick={() => router.back()}>Hủy</button>
-          </div>
+            {/* Footer nút lưu */}
+            <div className={s.sbFooter}>
+              <button className={s.saveBtn} onClick={handleSave} disabled={saving || !title.trim()}>
+                {saving ? 'Đang lưu...' : savedMsg || (isEdit ? 'Lưu thay đổi' : 'Lưu truyện')}
+              </button>
+              <button className={s.cancelBtn} onClick={() => router.back()}>Hủy</button>
+            </div>
+
+          </div>{/* end sbScroll */}
         </aside>
 
+        {/* ── Editor ── */}
         <main className={s.editorArea}>
-          <input className={s.chTitleInput} value={chapters[activeIdx]?.title ?? ''} placeholder="Tên chương..."
-            onChange={e => setChapters(prev => { const n = [...prev]; n[activeIdx] = { ...n[activeIdx], title: e.target.value }; return n })} />
+          <input className={s.chTitleInput}
+            value={chapters[activeIdx]?.title ?? ''}
+            placeholder="Tên chương..."
+            onChange={e => setChapters(prev => {
+              const n = [...prev]; n[activeIdx] = { ...n[activeIdx], title: e.target.value }; return n
+            })} />
 
           <div className={s.toolbar}>
             {[['B','bold'],['I','italic'],['U','underline'],['S','strikeThrough']].map(([l,c]) => (
-              <button key={c} className={s.toolBtn} onClick={() => exec(c)} title={c}><span style={c==='bold'?{fontWeight:700}:c==='italic'?{fontStyle:'italic'}:c==='underline'?{textDecoration:'underline'}:{textDecoration:'line-through'}}>{l}</span></button>
+              <button key={c} className={s.toolBtn} onClick={() => exec(c)} title={c}>
+                <span style={c==='bold'?{fontWeight:700}:c==='italic'?{fontStyle:'italic'}:c==='underline'?{textDecoration:'underline'}:{textDecoration:'line-through'}}>{l}</span>
+              </button>
             ))}
             <span className={s.sep}/>
             {[['H1','h1'],['H2','h2'],['H3','h3'],['¶','p']].map(([l,tag]) => (
               <button key={tag} className={s.toolBtn} onClick={() => exec('formatBlock', tag)}>{l}</button>
             ))}
             <span className={s.sep}/>
-            <button className={s.toolBtnIcon} onClick={() => { const i = document.createElement('input'); i.type='file'; i.accept='image/*'; i.onchange=()=>{ const f=i.files?.[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>exec('insertHTML',`<img src="${ev.target?.result}" style="max-width:100%" />`); r.readAsDataURL(f) }; i.click() }}>🖼 Hình</button>
-            <button className={s.toolBtnIcon} onClick={() => { if (!scaleSelected(0.5)) alert('Bấm vào ảnh trước để thu nhỏ.') }} title="Thu nhỏ ảnh đang chọn còn 50%">↘ 50%</button>
+            <button className={s.toolBtnIcon} onClick={() => {
+              const i = document.createElement('input'); i.type='file'; i.accept='image/*'
+              i.onchange = () => {
+                const f = i.files?.[0]; if (!f) return
+                const r = new FileReader()
+                r.onload = ev => exec('insertHTML', `<img src="${ev.target?.result}" style="max-width:100%" />`)
+                r.readAsDataURL(f)
+              }; i.click()
+            }}>🖼 Hình</button>
+            <button className={s.toolBtnIcon} onClick={() => { if (!scaleSelected(0.5)) alert('Bấm vào ảnh trước.') }} title="Thu nhỏ ảnh 50%">↘ 50%</button>
             <span className={s.sep}/>
             <button className={s.toolBtn} onClick={() => exec('undo')}>↩</button>
             <button className={s.toolBtn} onClick={() => exec('redo')}>↪</button>

@@ -13,6 +13,10 @@ export default function Header() {
   const [genreOpen, setGenreOpen] = useState(false)
   const [genres, setGenres] = useState<string[]>([])
   const [username, setUsername] = useState<string | null>(null)
+  const [showManageGenres, setShowManageGenres] = useState(false)
+  const [genreItems, setGenreItems] = useState<{ id: string; name: string }[]>([])
+  const [newGenreName, setNewGenreName] = useState('')
+  const [editingGenre, setEditingGenre] = useState<{ id: string; name: string } | null>(null)
   const genreRef = useRef<HTMLDivElement>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
 
@@ -21,6 +25,40 @@ export default function Header() {
     fetch('/api/genres').then(r => r.json()).then(setGenres).catch(() => {})
     fetch('/api/auth/me').then(r => r.json()).then(d => setUsername(d?.username ?? null)).catch(() => {})
   }, [pathname])
+
+  const loadGenreItems = async () => {
+    try {
+      const r = await fetch('/api/genres/list')
+      if (r.ok) setGenreItems(await r.json())
+    } catch {}
+  }
+
+  useEffect(() => {
+    if (showManageGenres) loadGenreItems()
+  }, [showManageGenres])
+
+  const handleAddGenre = async () => {
+    if (!newGenreName.trim()) return
+    await fetch('/api/genres', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ name: newGenreName.trim() }) })
+    setNewGenreName('')
+    loadGenreItems()
+    fetch('/api/genres').then(r => r.json()).then(setGenres).catch(() => {})
+  }
+
+  const handleEditGenre = async () => {
+    if (!editingGenre || !editingGenre.name.trim()) return
+    await fetch('/api/genres', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: editingGenre.id, name: editingGenre.name.trim() }) })
+    setEditingGenre(null)
+    loadGenreItems()
+    fetch('/api/genres').then(r => r.json()).then(setGenres).catch(() => {})
+  }
+
+  const handleDeleteGenre = async (id: string, name: string) => {
+    if (!confirm(`Xóa thể loại "${name}"?`)) return
+    await fetch('/api/genres', { method: 'DELETE', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id }) })
+    loadGenreItems()
+    fetch('/api/genres').then(r => r.json()).then(setGenres).catch(() => {})
+  }
 
   useEffect(() => {
     const handler = (e: MouseEvent) => {
@@ -79,6 +117,11 @@ export default function Header() {
                       </button>
                     ))
                 }
+                <div className={s.genreManageRow}>
+                  <button className={s.genreManageBtn} onClick={() => { setGenreOpen(false); setShowManageGenres(true) }}>
+                    ⚙ Quản lý thể loại
+                  </button>
+                </div>
               </div>
             )}
           </div>
@@ -121,6 +164,52 @@ export default function Header() {
           </Link>
         )}
       </div>
+
+      {/* Modal quản lý thể loại */}
+      {showManageGenres && (
+        <div className={s.mgOverlay} onClick={e => e.target === e.currentTarget && setShowManageGenres(false)}>
+          <div className={s.mgPanel}>
+            <div className={s.mgHeader}>
+              <span className={s.mgTitle}>Quản lý thể loại</span>
+              <button className={s.mgClose} onClick={() => setShowManageGenres(false)}>✕</button>
+            </div>
+            <div className={s.mgBody}>
+              {/* Thêm mới */}
+              <div className={s.mgAddRow}>
+                <input className={s.mgInput} placeholder="Tên thể loại mới..." value={newGenreName}
+                  onChange={e => setNewGenreName(e.target.value)}
+                  onKeyDown={e => e.key === 'Enter' && handleAddGenre()} />
+                <button className={s.mgAddBtn} onClick={handleAddGenre}>+ Thêm</button>
+              </div>
+              {/* Danh sách */}
+              <div className={s.mgList}>
+                {genreItems.length === 0
+                  ? <p className={s.mgEmpty}>Chưa có thể loại nào</p>
+                  : genreItems.map(g => (
+                    <div key={g.id} className={s.mgItem}>
+                      {editingGenre?.id === g.id
+                        ? <>
+                            <input className={s.mgItemInput} value={editingGenre.name}
+                              onChange={e => setEditingGenre({ ...editingGenre, name: e.target.value })}
+                              onKeyDown={e => e.key === 'Enter' && handleEditGenre()}
+                              autoFocus />
+                            <button className={s.mgSaveBtn} onClick={handleEditGenre}>✓</button>
+                            <button className={s.mgCancelBtn} onClick={() => setEditingGenre(null)}>✕</button>
+                          </>
+                        : <>
+                            <span className={s.mgItemName}>{g.name}</span>
+                            <button className={s.mgEditBtn} onClick={() => setEditingGenre(g)}>✏</button>
+                            <button className={s.mgDelBtn} onClick={() => handleDeleteGenre(g.id, g.name)}>🗑</button>
+                          </>
+                      }
+                    </div>
+                  ))
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </header>
   )
 }

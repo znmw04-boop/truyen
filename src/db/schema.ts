@@ -46,7 +46,17 @@ export const chapters = pgTable('chapters', {
   updatedAt: timestamp('updated_at').notNull().defaultNow(),
 })
 
-// ── Types ─────────────────────────────────────────────────────
+// ── Genres (managed list) ─────────────────────────────────────
+export const genreList = pgTable('genre_list', {
+  id:   text('id').primaryKey(),
+  name: text('name').notNull().unique(),
+  usageCount: integer('usage_count').notNull().default(0),
+})
+
+export type GenreItem    = typeof genreList.$inferSelect
+export type NewGenreItem = typeof genreList.$inferInsert
+
+
 export type Book    = typeof books.$inferSelect
 export type NewBook = typeof books.$inferInsert
 export type Chapter    = typeof chapters.$inferSelect

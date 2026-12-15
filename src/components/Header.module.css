@@ -57,3 +57,33 @@
   .authBtnText { display: none; }
   .authBtn { padding: 7px 9px; }
 }
+
+/* Genre manage row in dropdown */
+.genreManageRow { border-top: 1px solid var(--border-light); padding: 6px 8px; }
+.genreManageBtn { width: 100%; padding: 7px 10px; background: none; border: none; font-size: 12px; color: var(--text-muted); cursor: pointer; text-align: left; border-radius: 5px; font-family: inherit; }
+.genreManageBtn:hover { background: #ede6d8; color: var(--text); }
+
+/* Manage genres modal */
+.mgOverlay { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 3000; display: flex; align-items: center; justify-content: center; }
+.mgPanel { background: #fdfaf4; border-radius: 10px; width: min(420px, 92vw); box-shadow: 0 8px 32px rgba(0,0,0,0.2); display: flex; flex-direction: column; max-height: 80vh; }
+.mgHeader { display: flex; align-items: center; justify-content: space-between; padding: 14px 18px; border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.mgTitle { font-size: 15px; font-weight: 700; color: var(--text); }
+.mgClose { background: none; border: none; font-size: 16px; cursor: pointer; color: var(--text-muted); padding: 2px 6px; border-radius: 4px; }
+.mgClose:hover { background: #ede6d8; }
+.mgBody { padding: 14px 18px; overflow-y: auto; flex: 1; }
+.mgAddRow { display: flex; gap: 8px; margin-bottom: 14px; }
+.mgInput { flex: 1; padding: 7px 10px; border: 1px solid var(--border); border-radius: 6px; font-size: 13px; font-family: inherit; outline: none; }
+.mgInput:focus { border-color: var(--accent); }
+.mgAddBtn { padding: 7px 14px; background: var(--accent); color: #fff; border: none; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.mgAddBtn:hover { background: var(--accent-hover); }
+.mgList { display: flex; flex-direction: column; gap: 4px; }
+.mgEmpty { text-align: center; color: var(--text-muted); font-size: 13px; padding: 16px 0; }
+.mgItem { display: flex; align-items: center; gap: 6px; padding: 6px 8px; border-radius: 6px; background: #f5efe6; }
+.mgItemName { flex: 1; font-size: 13px; color: var(--text); }
+.mgItemInput { flex: 1; padding: 4px 8px; border: 1px solid var(--accent); border-radius: 4px; font-size: 13px; font-family: inherit; outline: none; }
+.mgEditBtn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 3px 6px; border-radius: 4px; color: var(--text-muted); }
+.mgEditBtn:hover { background: #ede6d8; color: var(--text); }
+.mgDelBtn { background: none; border: none; cursor: pointer; font-size: 13px; padding: 3px 6px; border-radius: 4px; }
+.mgDelBtn:hover { background: rgba(192,57,43,0.1); }
+.mgSaveBtn { background: var(--accent); color: #fff; border: none; border-radius: 4px; padding: 3px 8px; cursor: pointer; font-size: 12px; font-weight: 700; }
+.mgCancelBtn { background: none; border: 1px solid var(--border); border-radius: 4px; padding: 3px 8px; cursor: pointer; font-size: 12px; color: var(--text-muted); }

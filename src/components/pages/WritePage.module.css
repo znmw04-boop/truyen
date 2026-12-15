@@ -1,46 +1,76 @@
-.page { height: calc(100vh - var(--header-h)); overflow: hidden; background: #f2f3f5; }
+.page { height: calc(100vh - var(--header-h)); overflow: hidden; background: var(--bg); }
 .layout { display: flex; height: 100%; }
-.sidebar { width: 280px; min-width: 240px; background: #fff; border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0; }
-.sbHeader { padding: 14px 16px 10px; border-bottom: 1px solid #ebebeb; background: #f8f7f3; flex-shrink: 0; }
+
+/* ── Sidebar ── */
+.sidebar { width: 280px; min-width: 240px; background: var(--bg-white); border-right: 1px solid var(--border); display: flex; flex-direction: column; overflow: hidden; flex-shrink: 0; }
+.sbHeader { padding: 12px 16px 10px; border-bottom: 1px solid var(--border); background: #f5efe6; flex-shrink: 0; }
 .sbTitle { font-size: 14px; font-weight: 800; color: var(--navy); letter-spacing: 0.5px; }
-.coverBlock { padding: 14px 16px 8px; flex-shrink: 0; border-bottom: 1px solid #ebebeb; position: relative; display: inline-flex; cursor: pointer; }
+
+/* 1 vùng cuộn duy nhất */
+.sbScroll { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+
+.coverBlock { padding: 14px 16px 10px; border-bottom: 1px solid var(--border-light); position: relative; display: inline-flex; cursor: pointer; flex-shrink: 0; }
 .coverImg { width: 90px; height: 126px; object-fit: cover; border-radius: 6px; border: 1px solid var(--border); }
-.coverHover { position: absolute; inset: 14px 16px 8px 16px; width: 90px; height: 126px; background: rgba(0,0,0,0.45); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; border-radius: 6px; }
+.coverHover { position: absolute; inset: 14px 16px 10px 16px; width: 90px; height: 126px; background: rgba(0,0,0,0.45); color: #fff; font-size: 11px; font-weight: 600; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.15s; border-radius: 6px; }
 .coverBlock:hover .coverHover { opacity: 1; }
-.metaFields { padding: 10px 16px; flex-shrink: 0; border-bottom: 1px solid #ebebeb; overflow-y: auto; max-height: 220px; }
+
+.metaFields { padding: 10px 16px; flex-shrink: 0; }
 .field { margin-bottom: 10px; }
-.fieldLabel { display: block; font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
-.fieldInput,.fieldTextarea { width: 100%; padding: 6px 10px; border: 1px solid #ddd; border-radius: 5px; font-size: 13px; font-family: inherit; color: var(--text); }
-.fieldInput:focus,.fieldTextarea:focus { outline: none; border-color: var(--accent); }
+.fieldLabel { display: block; font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.fieldInput, .fieldTextarea { width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 13px; font-family: inherit; color: var(--text); background: #fff; }
+.fieldInput:focus, .fieldTextarea:focus { outline: none; border-color: var(--accent); }
 .fieldTextarea { resize: vertical; min-height: 64px; }
-.chListSide { flex: 1; overflow-y: auto; border-bottom: 1px solid #ebebeb; min-height: 0; }
-.chListHeader { display: flex; align-items: center; justify-content: space-between; padding: 8px 16px 6px; background: #f5f5f0; position: sticky; top: 0; z-index: 2; border-bottom: 1px solid #e8e8e4; }
-.chListTitle { font-size: 11px; font-weight: 700; color: #888; text-transform: uppercase; letter-spacing: 0.4px; }
-.addChBtn { padding: 5px 12px; background: var(--accent); color: #fff; border: none; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
-.chItem { display: flex; align-items: center; }
+
+/* Genre dropdown */
+.genreDropWrap { position: relative; }
+.genreDropBtn { width: 100%; padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; font-size: 13px; font-family: inherit; background: #fff; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 34px; text-align: left; }
+.genreDropBtn:focus { outline: none; border-color: var(--accent); }
+.genreDropVal { flex: 1; display: flex; flex-wrap: wrap; gap: 4px; }
+.genrePlaceholder { color: #aaa; font-size: 13px; }
+.genreTag { background: var(--accent-light); color: var(--accent); border-radius: 3px; padding: 1px 7px; font-size: 12px; font-weight: 600; }
+.genreArrow { font-size: 10px; color: #aaa; flex-shrink: 0; }
+.genreMenu { position: absolute; top: calc(100% + 4px); left: 0; right: 0; background: #fff; border: 1px solid var(--border); border-radius: 7px; box-shadow: 0 4px 16px rgba(0,0,0,0.12); z-index: 100; max-height: 200px; overflow-y: auto; }
+.genreOpt { display: flex; align-items: center; gap: 8px; width: 100%; padding: 7px 12px; background: none; border: none; font-size: 13px; font-family: inherit; cursor: pointer; text-align: left; color: var(--text); transition: background 0.1s; }
+.genreOpt:hover { background: var(--accent-light); }
+.genreOptActive { background: var(--accent-light); font-weight: 600; color: var(--accent); }
+.genreOptCheck { width: 14px; font-size: 12px; color: var(--accent); flex-shrink: 0; }
+.genreEmpty { padding: 12px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+/* Chapter list — không có overflow riêng, nằm trong sbScroll */
+.chListHeader { display: flex; align-items: center; justify-content: space-between; padding: 7px 16px 6px; background: #f5efe6; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 2; flex-shrink: 0; }
+.chListTitle { font-size: 11px; font-weight: 700; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; }
+.addChBtn { padding: 4px 10px; background: var(--accent); color: #fff; border: none; border-radius: 4px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+.addChBtn:hover { background: var(--accent-hover); }
+.chItem { display: flex; align-items: center; border-bottom: 1px solid var(--border-light); }
 .chBtn { flex: 1; display: flex; align-items: center; gap: 8px; padding: 7px 16px; background: none; border: none; text-align: left; cursor: pointer; transition: background 0.1s; min-width: 0; font-family: inherit; }
-.chBtn:hover { background: #f0f5ff; }
+.chBtn:hover { background: var(--accent-light); }
 .chActive .chBtn { background: var(--accent-light); }
-.chNum { width: 20px; height: 20px; border-radius: 50%; background: #e8e8e4; color: #555; display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
+.chNum { width: 20px; height: 20px; border-radius: 50%; background: #e8e4d8; color: var(--text-secondary); display: flex; align-items: center; justify-content: center; font-size: 11px; font-weight: 700; flex-shrink: 0; }
 .chActive .chNum { background: var(--accent); color: #fff; }
 .chName { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; }
 .chDel { padding: 4px 10px; background: none; border: none; color: #ccc; cursor: pointer; font-size: 12px; }
 .chDel:hover { color: #c0392b; }
 .newBadge { font-size: 10px; font-weight: 700; background: var(--accent); color: #fff; border-radius: 3px; padding: 1px 5px; flex-shrink: 0; }
-.sbFooter { padding: 12px 16px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; border-top: 1px solid #e8e8e4; background: #fafaf8; }
-.saveBtn { padding: 10px; background: var(--accent); color: #fff; border: none; border-radius: 7px; font-size: 14px; font-weight: 700; cursor: pointer; }
+
+/* Footer lưu — nằm cuối sbScroll */
+.sbFooter { padding: 12px 16px 16px; display: flex; flex-direction: column; gap: 8px; border-top: 1px solid var(--border); background: #fdfaf4; margin-top: auto; }
+.saveBtn { padding: 10px; background: var(--accent); color: #fff; border: none; border-radius: 7px; font-size: 14px; font-weight: 700; cursor: pointer; transition: background 0.15s; }
 .saveBtn:hover:not(:disabled) { background: var(--accent-hover); }
 .saveBtn:disabled { opacity: 0.55; cursor: not-allowed; }
-.cancelBtn { padding: 8px; background: none; border: 1px solid #ddd; border-radius: 7px; font-size: 13px; color: #666; cursor: pointer; }
-.editorArea { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: #f8f8f5; }
-.chTitleInput { padding: 14px 24px; font-size: 20px; font-weight: 700; color: var(--navy); border: none; border-bottom: 2px solid var(--border); background: #fff; outline: none; font-family: inherit; flex-shrink: 0; }
+.saveDone { background: #2e7d52 !important; }
+.cancelBtn { padding: 8px; background: none; border: 1px solid var(--border); border-radius: 7px; font-size: 13px; color: var(--text-muted); cursor: pointer; }
+.cancelBtn:hover { background: var(--border-light); }
+
+/* ── Editor area ── */
+.editorArea { flex: 1; display: flex; flex-direction: column; overflow: hidden; background: var(--bg); }
+.chTitleInput { padding: 14px 24px; font-size: 20px; font-weight: 700; color: var(--navy); border: none; border-bottom: 2px solid var(--border); background: var(--bg-white); outline: none; font-family: inherit; flex-shrink: 0; }
 .chTitleInput::placeholder { color: #ccc; font-weight: 400; }
-.toolbar { display: flex; align-items: center; gap: 2px; padding: 6px 12px; background: #fff; border-bottom: 1px solid var(--border); flex-wrap: wrap; flex-shrink: 0; }
+.toolbar { display: flex; align-items: center; gap: 2px; padding: 6px 12px; background: var(--bg-white); border-bottom: 1px solid var(--border); flex-wrap: wrap; flex-shrink: 0; }
 .sep { width: 1px; height: 20px; background: var(--border); margin: 0 4px; }
-.toolBtn { padding: 4px 8px; background: none; border: 1px solid transparent; border-radius: 4px; font-size: 13px; cursor: pointer; color: #333; min-width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-family: inherit; }
-.toolBtn:hover { background: #f0f0f0; border-color: #ddd; }
-.toolBtnIcon { padding: 4px 8px; background: none; border: 1px solid transparent; border-radius: 4px; font-size: 12px; cursor: pointer; color: #333; height: 28px; display: flex; align-items: center; gap: 3px; font-family: inherit; white-space: nowrap; }
-.toolBtnIcon:hover { background: #f0f0f0; border-color: #ddd; }
+.toolBtn { padding: 4px 8px; background: none; border: 1px solid transparent; border-radius: 4px; font-size: 13px; cursor: pointer; color: var(--text); min-width: 28px; height: 28px; display: flex; align-items: center; justify-content: center; font-family: inherit; }
+.toolBtn:hover { background: var(--border-light); border-color: var(--border); }
+.toolBtnIcon { padding: 4px 8px; background: none; border: 1px solid transparent; border-radius: 4px; font-size: 12px; cursor: pointer; color: var(--text); height: 28px; display: flex; align-items: center; gap: 3px; font-family: inherit; white-space: nowrap; }
+.toolBtnIcon:hover { background: var(--border-light); border-color: var(--border); }
 .editorWrap { flex: 1; position: relative; display: flex; overflow: hidden; }
 .editor { flex: 1; padding: 28px 48px; overflow-y: auto; background: #fff; margin: 12px 20px; border-radius: 6px; box-shadow: 0 1px 4px rgba(0,0,0,0.08); font-family: 'Times New Roman', serif; font-size: 16px; line-height: 1.8; color: var(--text); outline: none; min-height: 400px; }
 .editor img { cursor: pointer; }
@@ -53,15 +83,14 @@
 .editor h1 { font-size: 1.5em; font-weight: 700; margin: 1em 0 0.5em; }
 .editor h2 { font-size: 1.25em; font-weight: 700; margin: 0.9em 0 0.4em; }
 .editor img { max-width: 100%; margin: 12px 0; display: block; }
-.editorFooter { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px; font-size: 12px; color: #aaa; flex-shrink: 0; }
+.editorFooter { display: flex; align-items: center; justify-content: space-between; padding: 6px 20px; font-size: 12px; color: var(--text-muted); flex-shrink: 0; border-top: 1px solid var(--border-light); background: var(--bg-white); }
 
-/* ── Mobile: layout dọc ── */
+/* Mobile */
 @media (max-width: 768px) {
   .page { height: auto; overflow: visible; min-height: calc(100dvh - var(--header-h)); }
   .layout { flex-direction: column; height: auto; }
   .sidebar { width: 100%; min-width: unset; border-right: none; border-bottom: 1px solid var(--border); overflow: visible; max-height: none; }
-  .metaFields { max-height: none; overflow: visible; }
-  .chListSide { max-height: 200px; }
+  .sbScroll { overflow: visible; max-height: none; }
   .editorArea { min-height: 60dvh; height: 60dvh; }
   .editor { padding: 16px; margin: 8px 10px; min-height: 200px; }
   .chTitleInput { padding: 10px 16px; font-size: 16px; }

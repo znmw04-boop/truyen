@@ -1,4 +1,4 @@
-import { db, books, chapters, type Book, type NewBook, type Chapter, type NewChapter } from '@/db'
+import { db, books, chapters, genreList, type Book, type NewBook, type Chapter, type NewChapter } from '@/db'
 import { eq, desc, ilike, sql } from 'drizzle-orm'
 
 // ── Helpers ───────────────────────────────────────────────────
@@ -112,6 +112,17 @@ export async function getAllGenres(): Promise<string[]> {
     parseGenres(r.genres).forEach(g => g.trim() && set.add(g.trim()))
   }
   return Array.from(set).sort((a, b) => a.localeCompare(b, 'vi'))
+}
+
+export async function incrementGenreUsage(genreNames: string[]) {
+  if (genreNames.length === 0) return
+  for (const name of genreNames) {
+    try {
+      await db.update(genreList).set({
+        usageCount: sql`${genreList.usageCount} + 1`
+      }).where(eq(genreList.name, name))
+    } catch { /* ignore */ }
+  }
 }
 
 // ── Chapters CRUD ─────────────────────────────────────────────
