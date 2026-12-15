@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { createHmac } from 'crypto'
+import { createHash } from 'crypto'
 
 const CLOUD = process.env.CLOUDINARY_CLOUD_NAME!
 const KEY   = process.env.CLOUDINARY_API_KEY!
@@ -9,20 +9,23 @@ function basicAuth() {
   return 'Basic ' + Buffer.from(`${KEY}:${SEC}`).toString('base64')
 }
 
-// GET /api/cloudinary?folder=covers — lấy danh sách ảnh trong folder
+// Cloudinary signature: SHA1 của "param1=val1&param2=val2...SECRET"
+// params phải sort theo alphabetical, không bao gồm file, api_key, resource_type, type
+function makeSignature(params: Record<string, string | number>): string {
+  const sorted = Object.keys(params).sort()
+  const str = sorted.map(k => `${k}=${params[k]}`).join('&') + SEC
+  return createHash('sha1').update(str).digest('hex')
+}
+
+// GET /api/cloudinary?folder=covers
 export async function GET(req: Request) {
   const { searchParams } = new URL(req.url)
   const folder = searchParams.get('folder') ?? 'covers'
   try {
     const url = `https://api.cloudinary.com/v1_1/${CLOUD}/resources/image?type=upload&prefix=${encodeURIComponent(folder + '/')}&max_results=200`
     const r = await fetch(url, { headers: { Authorization: basicAuth() } })
-    if (!r.ok) {
-      const err = await r.text()
-      return NextResponse.json({ error: err }, { status: r.status })
-    }
-    const data = await r.json() as {
-      resources?: { public_id: string; secure_url: string }[]
-    }
+    if (!r.ok) return NextResponse.json({ error: await r.text() }, { status: r.status })
+    const data = await r.json() as { resources?: { public_id: string; secure_url: string }[] }
     const images = (data.resources ?? []).map(img => ({
       publicId: img.public_id,
       url: img.secure_url,
@@ -34,7 +37,7 @@ export async function GET(req: Request) {
   }
 }
 
-// POST /api/cloudinary — upload 1 hoặc nhiều ảnh lên folder covers
+// POST /api/cloudinary — upload 1 hoặc nhiều ảnh
 export async function POST(req: Request) {
   try {
     const formData = await req.formData()
@@ -46,27 +49,25 @@ export async function POST(req: Request) {
 
     for (const file of files) {
       const timestamp = Math.floor(Date.now() / 1000)
-      const toSign = `folder=${folder}&timestamp=${timestamp}`
-      const signature = createHmac('sha256', SEC).update(toSign + SEC).digest('hex')
-      // Cloudinary signature: SHA1 of sorted params + secret
-      // Dùng SHA1 đúng chuẩn
-      const sigStr = `folder=${folder}&timestamp=${timestamp}${SEC}`
-      const { createHash } = await import('crypto')
-      const sig = createHash('sha1').update(sigStr).digest('hex')
+      const params = { folder, timestamp }
+      const signature = makeSignature(params)
 
       const upload = new FormData()
       upload.append('file', file)
       upload.append('api_key', KEY)
       upload.append('timestamp', String(timestamp))
       upload.append('folder', folder)
-      upload.append('signature', sig)
+      upload.append('signature', signature)
 
       const r = await fetch(`https://api.cloudinary.com/v1_1/${CLOUD}/image/upload`, {
         method: 'POST', body: upload,
       })
       const data = await r.json() as { secure_url?: string; error?: { message: string } }
-      if (data.secure_url) results.push(data.secure_url)
-      else return NextResponse.json({ error: data.error?.message ?? 'Upload failed' }, { status: 500 })
+      if (data.secure_url) {
+        results.push(data.secure_url)
+      } else {
+        return NextResponse.json({ error: data.error?.message ?? 'Upload failed' }, { status: 500 })
+      }
     }
 
     return NextResponse.json({ urls: results, url: results[0] })
